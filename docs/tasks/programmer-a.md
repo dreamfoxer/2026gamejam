@@ -31,17 +31,19 @@
 ## 2단계 (~10h) — 7 Day 관통
 
 - [ ] 할당량 카운터 — 남은 장수 표시, 0이 되면 Day 종료
-- [ ] 제한시간 타이머 — Day 시작 시 리셋, 0이 되면? (**규칙 확인 필요 → 기획과 합의**)
+- [ ] 제한시간 타이머 — Day 시작 시 리셋, **0이 되면 목숨 1 감소 후 다음 Day로** (확정)
+  - [ ] 시간 초과로 목숨이 0이 되는 경우도 해고 처리
+  - [ ] 목숨 감소 사유를 결산에 구분해서 넘길 것 (오판 / 시간 초과)
 - [ ] Day 진행 — 할당량 소진 → 다음 Day, **7 Day 완료 → 클리어**
 - [ ] **감별 특성 획득** — 가품 적중 시 해당 Tell을 보유 목록에 추가
   - [ ] 이미 보유한 Tell이면 중복 추가 안 함
   - [ ] 런 내내 유지 (세이브 불필요)
   - [ ] **신규 획득 Tell 목록**을 결산용으로 따로 모아둘 것
-- [ ] 세션 결과 구조체 — Day 번호, 정답 수, 오답 수, 남은 목숨, 신규 획득 Tell 목록
+- [ ] 세션 결과 구조체 — Day 번호, 정답 수, 오답 수, 남은 목숨, 시간 초과 여부, 신규 획득 Tell 목록
 - [ ] 프로그래머 B에게 넘길 이벤트/콜백 정리
   - `OnPaintingPresented(Painting)`
   - `OnJudged(bool correct, bool wasFake)`
-  - `OnLifeLost(int remaining)`
+  - `OnLifeLost(int remaining, LifeLossReason reason)` — `reason`: `Misjudge` / `Timeout`
   - `OnDayCompleted(DayResult)`
   - `OnGameOver(bool cleared)`
 
