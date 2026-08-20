@@ -36,6 +36,8 @@ Assets/GameMainSystem/
 - **에셋 id는 파일명과 동일하게.** `Tell_Signature.asset`의 `id`는 `Tell_Signature`.
 - **`.asmdef`는 만들지 않는다** — 잼에서는 컴파일 분리 이득보다 설정 비용이 크다.
 - 에셋 생성은 Project 창 우클릭 → `Create > ArtInspector > Tell / Base Artwork / Day Config`.
+- **처음 세팅할 땐 메뉴 `ArtInspector > 더미 에셋 생성`** 한 번이면 Tell 5 · Base 2 · Day 1~7이 한꺼번에 생긴다.
+  이미 있는 에셋은 건드리지 않으니 여러 번 눌러도 안전하다.
 
 ## B와의 경계
 

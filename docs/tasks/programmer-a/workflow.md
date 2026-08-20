@@ -47,6 +47,7 @@ event Action<bool> GameOver;
 ### 1-2. 데이터 에셋 만들기
 
 기획의 특성 정의서가 아직 안 왔어도 **더미로 먼저 만든다.**
+메뉴 `ArtInspector > 더미 에셋 생성`을 누르면 아래 14개가 한 번에 생긴다. 손으로 찍을 필요 없다.
 
 - [ ] `TellData` 에셋 5개 — `Tell_Signature`, `Tell_Brushwork`, `Tell_Crack`, `Tell_Pigment`, `Tell_Frame`
   - `id`는 파일명과 동일하게. 설명문은 나중에 기획이 채운다
