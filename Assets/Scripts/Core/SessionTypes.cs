@@ -60,6 +60,43 @@ namespace ArtInspector.Core
         }
     }
 
+    /// <summary>
+    /// 런 전체 누적 성적. 엔딩 화면이 "당신은 며칠을 버텼고 몇 장을 봤는가"를 보여줄 때 쓴다.
+    /// Day 결산(<see cref="DayResult"/>)과 달리 Day 경계에서 리셋되지 않는다.
+    /// </summary>
+    public readonly struct RunStats
+    {
+        /// <summary>마지막으로 끝까지 검수한 Day 번호. 아직 하루도 못 끝냈으면 0.</summary>
+        public int DaysCompleted { get; }
+
+        public int TotalCorrect { get; }
+        public int TotalWrong { get; }
+
+        /// <summary>제한시간 초과로 끝난 Day 수. 오판과 구분해서 결산에 보여준다.</summary>
+        public int TimeoutCount { get; }
+
+        public int RemainingLives { get; }
+
+        /// <summary>인수인계서에 최종적으로 남은 감별 특성 수.</summary>
+        public int LearnedTellCount { get; }
+
+        public RunStats(
+            int daysCompleted,
+            int totalCorrect,
+            int totalWrong,
+            int timeoutCount,
+            int remainingLives,
+            int learnedTellCount)
+        {
+            DaysCompleted = daysCompleted;
+            TotalCorrect = totalCorrect;
+            TotalWrong = totalWrong;
+            TimeoutCount = timeoutCount;
+            RemainingLives = remainingLives;
+            LearnedTellCount = learnedTellCount;
+        }
+    }
+
     /// <summary>한 장에 대한 판정 결과.</summary>
     public readonly struct JudgementResult
     {

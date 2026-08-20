@@ -27,16 +27,40 @@ namespace ArtInspector.Core
         int _wrongCount;
         readonly List<TellData> _learnedThisDay = new List<TellData>();
 
+        int _daysCompleted;
+        int _totalCorrect;
+        int _totalWrong;
+        int _timeoutCount;
+
         public SessionState State { get; private set; } = SessionState.Ready;
         public int Lives { get; private set; } = StartingLives;
         public float TimeRemaining { get; private set; }
+
+        /// <summary>
+        /// 디버그용. 켜면 목숨이 줄지 않는다 — <see cref="LifeLost"/>는 그대로 발생하므로
+        /// 연출은 확인할 수 있고 해고만 안 된다. 밸런싱 중 Day 7까지 훑을 때 쓴다.
+        /// </summary>
+        public bool InfiniteLives { get; set; }
 
         public DayConfig CurrentDay => _dayIndex >= 0 && _dayIndex < _days.Count ? _days[_dayIndex] : null;
         public Painting CurrentPainting => _queueIndex < _queue.Count ? _queue[_queueIndex] : null;
         public int RemainingQuota => Math.Max(0, _queue.Count - _queueIndex);
 
+        /// <summary>이번 Day에 지금까지 검수를 끝낸 장수. 진행 바에 쓴다.</summary>
+        public int InspectedThisDay => _queueIndex;
+
+        /// <summary>이번 Day의 총 할당량. <see cref="DayConfig.quota"/>와 같지만 생성 결과 기준이라 더 안전하다.</summary>
+        public int DayQuota => _queue.Count;
+
+        /// <summary>판정 입력을 받아도 되는 상태인지. 버튼 활성/비활성에 그대로 쓸 수 있다.</summary>
+        public bool CanJudge => State == SessionState.Inspecting && CurrentPainting != null;
+
         /// <summary>인수인계서에 쌓인 감별 특성. 획득 순서를 유지한다(최근 획득순 정렬용).</summary>
         public IReadOnlyList<TellData> KnownTells => _knownTells;
+
+        /// <summary>런 전체 누적 성적. 엔딩 화면용.</summary>
+        public RunStats Stats => new RunStats(
+            _daysCompleted, _totalCorrect, _totalWrong, _timeoutCount, Lives, _knownTells.Count);
 
         public event Action<Painting> PaintingPresented;
         public event Action<JudgementResult> Judged;
@@ -61,7 +85,33 @@ namespace ArtInspector.Core
         {
             if (State == SessionState.GameOver) return;
 
-            _dayIndex++;
+            BeginDay(_dayIndex + 1);
+        }
+
+        /// <summary>
+        /// 디버그용 Day 점프. 해당 <see cref="DayConfig.dayNumber"/>를 가진 Day부터 시작한다.
+        /// 목숨과 인수인계서는 그대로 유지된다 — 후반 난이도만 보고 싶을 때 쓴다.
+        /// </summary>
+        public void JumpToDay(int dayNumber)
+        {
+            int index = -1;
+            for (int i = 0; i < _days.Count; i++)
+            {
+                if (_days[i] == null || _days[i].dayNumber != dayNumber) continue;
+                index = i;
+                break;
+            }
+
+            if (index < 0)
+                throw new ArgumentOutOfRangeException(nameof(dayNumber), $"Day {dayNumber} 설정이 없다.");
+
+            State = SessionState.Ready;
+            BeginDay(index);
+        }
+
+        void BeginDay(int index)
+        {
+            _dayIndex = index;
             if (_dayIndex >= _days.Count)
             {
                 EndGame(cleared: true);
@@ -89,6 +139,7 @@ namespace ArtInspector.Core
             if (TimeRemaining > 0f) return;
 
             TimeRemaining = 0f;
+            _timeoutCount++;
             LoseLife(LifeLossReason.Timeout);
             if (State == SessionState.GameOver) return;
 
@@ -98,7 +149,7 @@ namespace ArtInspector.Core
         /// <summary>현재 그림을 판정한다.</summary>
         public JudgementResult Judge(Verdict verdict)
         {
-            if (State != SessionState.Inspecting)
+            if (!CanJudge)
                 throw new InvalidOperationException($"검수 중이 아니다. 현재 상태: {State}");
 
             var painting = CurrentPainting;
@@ -108,8 +159,8 @@ namespace ArtInspector.Core
             // 가품을 가품이라고 맞혔을 때만 그 수법을 배운다.
             var learned = isCorrect && wasFake ? LearnTellsFrom(painting) : Array.Empty<TellData>();
 
-            if (isCorrect) _correctCount++;
-            else _wrongCount++;
+            if (isCorrect) { _correctCount++; _totalCorrect++; }
+            else { _wrongCount++; _totalWrong++; }
 
             var result = new JudgementResult(isCorrect, wasFake, learned);
             Judged?.Invoke(result);
@@ -127,13 +178,53 @@ namespace ArtInspector.Core
             return result;
         }
 
+        /// <summary>
+        /// 예외 없는 판정. 연출 중 버튼 연타나 Day 결산 화면에서의 늦은 입력을 그냥 무시한다.
+        /// UI는 이쪽을 쓰는 편이 안전하다.
+        /// </summary>
+        public bool TryJudge(Verdict verdict, out JudgementResult result)
+        {
+            if (!CanJudge)
+            {
+                result = default;
+                return false;
+            }
+
+            result = Judge(verdict);
+            return true;
+        }
+
+        /// <summary>
+        /// 디버그용. 남은 시간을 직접 바꾼다. 제한시간 만료 경로를 3분 기다리지 않고 확인할 때 쓴다.
+        /// </summary>
+        public void SetTimeRemaining(float seconds)
+        {
+            if (State != SessionState.Inspecting) return;
+            TimeRemaining = Math.Max(0f, seconds);
+        }
+
+        /// <summary>
+        /// 인수인계서에 특성을 직접 얹는다. 게임 로직은 쓰지 않고,
+        /// 디버그 패널이 "항목 20개일 때 스크롤" 같은 UI 상황을 재현할 때 쓴다.
+        /// </summary>
+        /// <returns>새로 추가됐으면 true. 이미 알고 있었으면 false.</returns>
+        public bool TeachTell(TellData tell)
+        {
+            if (tell == null || !_knownTellIds.Add(tell.Id)) return false;
+
+            _knownTells.Add(tell);
+            TellLearned?.Invoke(tell);
+            return true;
+        }
+
         IReadOnlyList<TellData> LearnTellsFrom(Painting painting)
         {
             var learned = new List<TellData>();
 
             foreach (var applied in painting.Tells)
             {
-                if (!_knownTellIds.Add(applied.tell.id)) continue;  // 이미 알고 있으면 건너뛴다
+                if (applied.tell == null) continue;
+                if (!_knownTellIds.Add(applied.tell.Id)) continue;  // 이미 알고 있으면 건너뛴다
 
                 _knownTells.Add(applied.tell);
                 _learnedThisDay.Add(applied.tell);
@@ -146,7 +237,8 @@ namespace ArtInspector.Core
 
         void LoseLife(LifeLossReason reason)
         {
-            Lives--;
+            if (!InfiniteLives) Lives--;
+
             LifeLost?.Invoke(Lives, reason);
 
             if (Lives <= 0) EndGame(cleared: false);
@@ -155,6 +247,7 @@ namespace ArtInspector.Core
         void CompleteDay(bool timedOut)
         {
             State = SessionState.DayCompleted;
+            _daysCompleted++;
 
             DayCompleted?.Invoke(new DayResult(
                 CurrentDay.dayNumber,

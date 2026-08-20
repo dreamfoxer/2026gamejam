@@ -4,9 +4,38 @@
 > 코어와는 **인터페이스로만 연결**해서 A와 병렬 진행한다.
 
 ## 의존 관계
-- **기다리는 것**: 프로그래머 A의 인터페이스 (1단계), 아트 리소스 (3단계)
+- **기다리는 것**: 아트 리소스 (3단계). **코어 인터페이스는 확정됐다** — 지금 바로 붙일 수 있다
 - **막지 않는 법**: 아트가 안 와도 **회색 박스 · 기본 Unity UI**로 전부 만들어 둘 것.
   나중에 스프라이트만 갈아끼우면 되게 구조를 잡는다.
+
+## 코어에 붙는 법
+
+씬의 `GameRunner` 하나만 보면 된다. `InspectionSession`에 직접 붙지 말 것 —
+재시작하면 세션 객체가 새로 만들어져서 구독이 끊긴다.
+
+```csharp
+[SerializeField] GameRunner runner;
+
+void OnEnable()
+{
+    runner.PaintingPresented += Render;      // 새 그림
+    runner.Judged            += Stamp;       // 도장 연출
+    runner.LifeLost          += LoseLife;    // reason으로 오판/시간 초과 구분
+    runner.TellLearned       += AddToLedger; // 인수인계서 항목 추가
+    runner.DayCompleted      += ShowDayResult;
+    runner.GameOver          += ShowEnding;
+}
+```
+
+버튼은 인자 없는 메서드 넷을 OnClick에 그대로 꽂으면 된다 —
+`JudgeGenuine` / `JudgeFake` / `NextDay` / `Restart`.
+연타나 결산 중 입력은 코어가 알아서 무시하므로 UI가 상태를 검사할 필요 없다.
+인수인계서를 크게 펼칠 때 타이머만 멈추려면 `runner.Paused = true`.
+
+전체 목록은 [code-skeleton.md](programmer-a/code-skeleton.md)의 "B가 알아야 할 인터페이스".
+
+> 인수인계서가 20개 넘어갔을 때의 스크롤은 **디버그 패널(F1) → "전부 학습"** 으로
+> 게임을 끝까지 하지 않고도 바로 확인할 수 있다.
 
 ---
 

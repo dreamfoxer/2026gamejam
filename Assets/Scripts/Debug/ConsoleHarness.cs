@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using ArtInspector.Core;
 using ArtInspector.Data;
@@ -7,80 +6,86 @@ using UnityEngine;
 namespace ArtInspector.DebugTools
 {
     /// <summary>
-    /// UI 없이 코어만 돌려보는 하네스. 빈 GameObject에 붙이고 에셋만 채우면 된다.
-    /// 프로그래머 B의 UI가 붙기 전까지 이걸로 검증한다.
+    /// UI 없이 코어만 돌려보는 하네스. <see cref="GameRunner"/>와 같은 GameObject에 붙인다.
+    /// 프로그래머 B의 UI가 붙기 전까지 이걸로 검증하고, UI가 붙은 뒤에도 로그용으로 남겨둘 만하다.
     ///
-    /// 조작: G = 진품 판정, F = 가품 판정, N = 다음 Day
+    /// 조작: G = 진품 판정, F = 가품 판정, N = 다음 Day, R = 재시작
     /// </summary>
+    [RequireComponent(typeof(GameRunner))]
     public class ConsoleHarness : MonoBehaviour
     {
-        [Header("데이터")]
-        [SerializeField] List<DayConfig> days = new List<DayConfig>();
-        [SerializeField] List<BaseArtworkData> baseArtworks = new List<BaseArtworkData>();
-        [SerializeField] List<TellData> tellPool = new List<TellData>();
-
-        [Header("디버그")]
-        [Tooltip("체크하면 같은 결과가 재현된다")]
-        [SerializeField] bool useFixedSeed = true;
-        [SerializeField] int seed = 12345;
-
         [Tooltip("체크하면 그림이 나올 때마다 정답을 콘솔에 찍는다")]
         [SerializeField] bool revealAnswers = true;
 
-        InspectionSession _session;
+        [Tooltip("체크하면 키보드 G/F/N/R로 조작할 수 있다. UI가 붙은 뒤엔 꺼두는 편이 낫다")]
+        [SerializeField] bool acceptKeyboardInput = true;
 
-        void Start()
+        GameRunner _runner;
+
+        void Awake() => _runner = GetComponent<GameRunner>();
+
+        void OnEnable()
         {
-            var generator = new PaintingGenerator(
-                baseArtworks,
-                tellPool,
-                useFixedSeed ? seed : (int?)null);
+            _runner.PaintingPresented += OnPaintingPresented;
+            _runner.Judged += OnJudged;
+            _runner.LifeLost += OnLifeLost;
+            _runner.TellLearned += OnTellLearned;
+            _runner.DayCompleted += OnDayCompleted;
+            _runner.GameOver += OnGameOver;
+        }
 
-            _session = new InspectionSession(days, generator);
-
-            _session.PaintingPresented += OnPaintingPresented;
-            _session.Judged += OnJudged;
-            _session.LifeLost += OnLifeLost;
-            _session.TellLearned += t => Debug.Log($"  [인수인계서 추가] {t.displayName}");
-            _session.DayCompleted += OnDayCompleted;
-            _session.GameOver += OnGameOver;
-
-            _session.StartNextDay();
+        void OnDisable()
+        {
+            _runner.PaintingPresented -= OnPaintingPresented;
+            _runner.Judged -= OnJudged;
+            _runner.LifeLost -= OnLifeLost;
+            _runner.TellLearned -= OnTellLearned;
+            _runner.DayCompleted -= OnDayCompleted;
+            _runner.GameOver -= OnGameOver;
         }
 
         void Update()
         {
-            if (_session == null) return;
+            if (!acceptKeyboardInput) return;
 
-            _session.Tick(Time.deltaTime);
+            var session = _runner.Session;
+            if (session == null) return;
 
-            if (_session.State == SessionState.Inspecting)
+            if (session.State == SessionState.Inspecting)
             {
-                if (Input.GetKeyDown(KeyCode.G)) _session.Judge(Verdict.Genuine);
-                else if (Input.GetKeyDown(KeyCode.F)) _session.Judge(Verdict.Fake);
+                if (Input.GetKeyDown(KeyCode.G)) _runner.JudgeGenuine();
+                else if (Input.GetKeyDown(KeyCode.F)) _runner.JudgeFake();
             }
-            else if (_session.State == SessionState.DayCompleted && Input.GetKeyDown(KeyCode.N))
+            else if (session.State == SessionState.DayCompleted && Input.GetKeyDown(KeyCode.N))
             {
-                _session.StartNextDay();
+                _runner.NextDay();
+            }
+            else if (session.State == SessionState.GameOver && Input.GetKeyDown(KeyCode.R))
+            {
+                _runner.Restart();
             }
         }
 
         void OnPaintingPresented(Painting p)
         {
+            var session = _runner.Session;
+
             string answer = revealAnswers
                 ? (p.IsGenuine
                     ? "  <정답: 진품>"
-                    : $"  <정답: 가품 — {string.Join(", ", p.Tells.Select(t => $"{t.tell.displayName}({t.strength:F2})"))}>")
+                    : $"  <정답: 가품 — {string.Join(", ", p.Tells.Select(t => $"{t.tell.DisplayName}({t.strength:F2})"))}>")
                 : "";
 
             Debug.Log(
-                $"[Day {_session.CurrentDay.dayNumber}] " +
-                $"남은 {_session.RemainingQuota}장 / {_session.TimeRemaining:F0}초 / 목숨 {_session.Lives} " +
+                $"[Day {session.CurrentDay.dayNumber}] " +
+                $"남은 {session.RemainingQuota}장 / {session.TimeRemaining:F0}초 / 목숨 {session.Lives} " +
                 $"— {p.BaseArtwork.title}{answer}");
         }
 
         void OnJudged(JudgementResult r)
             => Debug.Log(r.IsCorrect ? "  정답" : $"  <color=red>오답</color> (실제: {(r.WasFake ? "가품" : "진품")})");
+
+        void OnTellLearned(TellData t) => Debug.Log($"  [인수인계서 추가] {t.DisplayName}");
 
         void OnLifeLost(int remaining, LifeLossReason reason)
         {
@@ -97,8 +102,11 @@ namespace ArtInspector.DebugTools
         }
 
         void OnGameOver(bool cleared)
-            => Debug.Log(cleared
-                ? "=== 7 Day 완주 — 클리어 ==="
-                : $"=== 해고 — 인수인계서에 {_session.KnownTells.Count}개를 남기고 떠났다 ===");
+        {
+            var s = _runner.Session.Stats;
+            Debug.Log(cleared
+                ? $"=== 7 Day 완주 — 클리어 (정답 {s.TotalCorrect} / 오답 {s.TotalWrong} / 특성 {s.LearnedTellCount}개) === [R] 재시작"
+                : $"=== 해고 — {s.DaysCompleted}일차까지, 인수인계서에 {s.LearnedTellCount}개를 남기고 떠났다 === [R] 재시작");
+        }
     }
 }

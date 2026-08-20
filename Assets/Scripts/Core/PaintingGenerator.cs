@@ -38,11 +38,20 @@ namespace ArtInspector.Core
             _rng = seed.HasValue ? new System.Random(seed.Value) : new System.Random();
         }
 
+        /// <summary>디버그용. 켜면 진품을 섞지 않고 전부 가품으로 만든다. 오버레이 확인에 쓴다.</summary>
+        public bool ForceAllFake { get; set; }
+
+        /// <summary>
+        /// 디버그용. 값이 있으면 <see cref="DayConfig.tellStrengthRange"/>를 무시하고 이 강도로 고정한다.
+        /// "강도 0.3이 화면에서 보이는가"를 Day와 무관하게 확인할 때 쓴다.
+        /// </summary>
+        public float? StrengthOverride { get; set; }
+
         public List<Painting> Generate(DayConfig config)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
 
-            int fakeCount = config.FakeCount;
+            int fakeCount = ForceAllFake ? config.quota : config.FakeCount;
             int genuineCount = config.quota - fakeCount;
 
             var fakes = new List<Painting>(fakeCount);
@@ -86,6 +95,8 @@ namespace ArtInspector.Core
 
         float RandomStrength(DayConfig config)
         {
+            if (StrengthOverride.HasValue) return Mathf.Clamp01(StrengthOverride.Value);
+
             float min = config.tellStrengthRange.x;
             float max = config.tellStrengthRange.y;
             return min + (float)_rng.NextDouble() * (max - min);
@@ -94,35 +105,44 @@ namespace ArtInspector.Core
         BaseArtworkData PickBaseArtwork() => _baseArtworks[_rng.Next(_baseArtworks.Count)];
 
         /// <summary>
-        /// 진품이 <see cref="MaxConsecutiveGenuine"/>장을 넘겨 연속되지 않도록 섞는다.
-        /// 남은 장수가 빠듯해지면 제약보다 "다 넣기"를 우선한다.
+        /// 가품 사이사이에 진품을 흩어 넣는다.
+        ///
+        /// 앞에서부터 동전을 던지듯 섞으면 가품이 먼저 소진돼 Day 후반이 진품만 남는다.
+        /// 가장 촉박한 Day 7에서 마지막 몇 장이 전부 진품이 되면 곡선이 무너지므로,
+        /// 가품 사이의 빈칸(gap)에 진품을 나눠 담는 방식으로 뒤집었다.
+        ///
+        /// 한 칸에 <see cref="MaxConsecutiveGenuine"/>장까지만 담는다. 진품이 너무 많아 그 안에
+        /// 다 안 들어가는 설정이면 칸마다 고르게 넘겨서, 연속 진품이 항상 최소가 되게 한다.
         /// </summary>
         List<Painting> Interleave(List<Painting> fakes, List<Painting> genuines)
         {
-            var result = new List<Painting>(fakes.Count + genuines.Count);
-            int fakeIndex = 0, genuineIndex = 0, consecutiveGenuine = 0;
+            int gapCount = fakes.Count + 1;   // 첫 가품 앞, 가품들 사이, 마지막 가품 뒤
+            int perGapLimit = Math.Max(
+                MaxConsecutiveGenuine,
+                (genuines.Count + gapCount - 1) / gapCount);   // 올림 나눗셈
 
-            while (fakeIndex < fakes.Count || genuineIndex < genuines.Count)
+            var gapSizes = new int[gapCount];
+            var openGaps = new List<int>(gapCount);
+            for (int i = 0; i < gapCount; i++) openGaps.Add(i);
+
+            // 아직 자리가 남은 칸 중 무작위로 골라 진품을 한 장씩 떨어뜨린다.
+            for (int placed = 0; placed < genuines.Count; placed++)
             {
-                bool fakesLeft = fakeIndex < fakes.Count;
-                bool genuinesLeft = genuineIndex < genuines.Count;
+                int pick = _rng.Next(openGaps.Count);
+                int gap = openGaps[pick];
 
-                bool takeFake;
-                if (!genuinesLeft) takeFake = true;
-                else if (!fakesLeft) takeFake = false;
-                else if (consecutiveGenuine >= MaxConsecutiveGenuine) takeFake = true;
-                else takeFake = _rng.Next(2) == 0;
+                if (++gapSizes[gap] >= perGapLimit) openGaps.RemoveAt(pick);
+            }
 
-                if (takeFake)
-                {
-                    result.Add(fakes[fakeIndex++]);
-                    consecutiveGenuine = 0;
-                }
-                else
-                {
+            var result = new List<Painting>(fakes.Count + genuines.Count);
+            int genuineIndex = 0;
+
+            for (int gap = 0; gap < gapCount; gap++)
+            {
+                for (int i = 0; i < gapSizes[gap]; i++)
                     result.Add(genuines[genuineIndex++]);
-                    consecutiveGenuine++;
-                }
+
+                if (gap < fakes.Count) result.Add(fakes[gap]);
             }
 
             return result;

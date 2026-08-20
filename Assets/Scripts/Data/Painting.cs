@@ -47,6 +47,6 @@ namespace ArtInspector.Data
         /// </summary>
         public string CombinationKey => Tells.Count == 0
             ? "genuine"
-            : string.Join("|", Tells.Select(t => t.tell.id).OrderBy(id => id));
+            : string.Join("|", Tells.Select(t => t.tell.Id).OrderBy(id => id));
     }
 }

@@ -29,6 +29,10 @@
 *.unitypackage
 *.app
 
+# .NET (Tools/CoreTests)
+[Bb]in/
+[Oo]bj/
+
 # 크래시 리포트
 sysinfo.txt
 crashlytics-build.properties

@@ -24,5 +24,15 @@ namespace ArtInspector.Data
 
         [Tooltip("그림 영역 기준 오버레이 위치. (0,0)이면 전체 오버레이")]
         public Vector2 anchoredPosition;
+
+        /// <summary>
+        /// 비교·중복 판정에 쓸 키. id를 비워둔 에셋이 하나라도 있으면
+        /// 빈 문자열끼리 전부 같은 특성으로 취급돼 인수인계서가 1개에서 멈춘다.
+        /// 그 사고를 막기 위해 id가 비었으면 에셋 이름으로 대체한다.
+        /// </summary>
+        public string Id => string.IsNullOrEmpty(id) ? name : id;
+
+        /// <summary>표시명이 비어 있으면 id라도 보여준다. 더미 에셋으로 돌릴 때 화면이 비지 않게.</summary>
+        public string DisplayName => string.IsNullOrEmpty(displayName) ? Id : displayName;
     }
 }
