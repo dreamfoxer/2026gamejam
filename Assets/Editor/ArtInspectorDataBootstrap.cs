@@ -17,10 +17,10 @@ namespace ArtInspector.EditorTools
     /// </summary>
     public static class ArtInspectorDataBootstrap
     {
-        const string DataRoot = "Assets/Data";
-        const string TellFolder = DataRoot + "/Tells";
-        const string BaseFolder = DataRoot + "/Base";
-        const string DayFolder = DataRoot + "/Days";
+        public const string DataRoot = "Assets/Data";
+        public const string TellFolder = DataRoot + "/Tells";
+        public const string BaseFolder = DataRoot + "/Base";
+        public const string DayFolder = DataRoot + "/Days";
 
         [MenuItem("ArtInspector/기본 데이터 에셋 생성", priority = 0)]
         public static void CreateDefaultAssets()
@@ -96,7 +96,8 @@ namespace ArtInspector.EditorTools
                 property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
         }
 
-        static List<T> LoadAll<T>() where T : Object
+        /// <summary>프로젝트 안의 해당 타입 에셋을 전부 불러온다.</summary>
+        public static List<T> LoadAll<T>() where T : Object
             => AssetDatabase.FindAssets($"t:{typeof(T).Name}")
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<T>)
@@ -177,7 +178,8 @@ namespace ArtInspector.EditorTools
             return asset;
         }
 
-        static void EnsureFolder(string path)
+        /// <summary>없으면 상위 폴더까지 거슬러 올라가며 만든다.</summary>
+        public static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
 

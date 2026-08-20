@@ -39,6 +39,26 @@
 **장당 허용 시간** = 제한시간 ÷ 할당량 → Day1 45초 / Day7 12초.
 이 값이 난이도 체감을 결정하므로 이 한 줄만 보고 조정해도 된다.
 
+### 수치를 만지는 두 가지 길
+
+이 표는 이미 코드에 들어가 있다. 프로그래머를 거치지 않고 직접 고칠 수 있다.
+
+| 방법 | 어디서 | 언제 편한가 |
+|---|---|---|
+| Unity 인스펙터 | `Assets/Data/Days/Day_1` ~ `Day_7` | 한두 값만 만질 때 |
+| SQLite | `Database/artinspector.db` 의 `day_config` 표 | 7일치를 한눈에 놓고 조정할 때 |
+
+SQL 쪽은 [DB Browser for SQLite](https://sqlitebrowser.org)로 열면 엑셀처럼 보인다.
+고친 뒤 Unity에서 **ArtInspector → 데이터베이스 → DB → 에셋 가져오기** 를 눌러야 반영된다.
+(반대로 인스펙터에서 고쳤다면 **에셋 → DB 내보내기**)
+
+```sql
+SELECT * FROM day_balance;   -- 장당 허용 시간·가품 수까지 계산해서 보여준다
+```
+
+감별 특성 5종의 이름과 설명문도 같은 DB의 `tell` 표에 있다.
+자세한 건 `Tools/DataSync/README.md`.
+
 ---
 
 ## 2단계 (~12h) — 사운드 · 텍스트

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    데이터 에셋 스냅샷(JSON) ↔ SQLite 변환기.
+    Unity 밖에서 돈다 — 그래서 Unity 프로젝트에 네이티브 플러그인을 넣을 필요가 없다.
+    DTO는 Assets/Editor/DataSnapshot.cs 원본을 그대로 컴파일한다.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ArtInspector.DataSync</RootNamespace>
+    <AssemblyName>DataSync</AssemblyName>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/Editor/DataSnapshot.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+  </ItemGroup>
+
+</Project>

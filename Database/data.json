@@ -1,0 +1,160 @@
+{
+    "schemaVersion": 1,
+    "exportedAt": "",
+    "tells": [
+        {
+            "assetName": "Tell_Brushwork",
+            "id": "Tell_Brushwork",
+            "displayName": "붓터치 불일치",
+            "description": "같은 화가의 붓은 방향이 일정하다. 결이 어긋난 구간을 찾을 것.",
+            "overlayGuid": "",
+            "overlayLocalId": 0,
+            "overlayPath": "",
+            "anchorX": 0.0,
+            "anchorY": 0.0
+        },
+        {
+            "assetName": "Tell_Crack",
+            "id": "Tell_Crack",
+            "displayName": "균열 패턴",
+            "description": "세월이 만든 균열은 불규칙하다. 규칙적인 균열은 인위적으로 낸 것이다.",
+            "overlayGuid": "",
+            "overlayLocalId": 0,
+            "overlayPath": "",
+            "anchorX": 0.0,
+            "anchorY": 0.0
+        },
+        {
+            "assetName": "Tell_Frame",
+            "id": "Tell_Frame",
+            "displayName": "액자 각인",
+            "description": "액자 뒷면 각인은 미술관 등록번호와 일치해야 한다.",
+            "overlayGuid": "",
+            "overlayLocalId": 0,
+            "overlayPath": "",
+            "anchorX": 0.0,
+            "anchorY": 0.0
+        },
+        {
+            "assetName": "Tell_Pigment",
+            "id": "Tell_Pigment",
+            "displayName": "안료 변색",
+            "description": "진품의 변색은 화면 전체에 고르게 온다. 한 구역만 뜬 색은 덧칠이다.",
+            "overlayGuid": "",
+            "overlayLocalId": 0,
+            "overlayPath": "",
+            "anchorX": 0.0,
+            "anchorY": 0.0
+        },
+        {
+            "assetName": "Tell_Signature",
+            "id": "Tell_Signature",
+            "displayName": "서명 위조",
+            "description": "진품의 서명은 획이 끊기지 않는다. 획 사이가 벌어졌다면 따라 그린 것이다.",
+            "overlayGuid": "",
+            "overlayLocalId": 0,
+            "overlayPath": "",
+            "anchorX": 0.0,
+            "anchorY": 0.0
+        }
+    ],
+    "baseArtworks": [
+        {
+            "assetName": "Base_01",
+            "id": "Base_01",
+            "title": "항구의 아침",
+            "style": "인상주의",
+            "artworkGuid": "",
+            "artworkLocalId": 0,
+            "artworkPath": ""
+        },
+        {
+            "assetName": "Base_02",
+            "id": "Base_02",
+            "title": "붉은 방의 초상",
+            "style": "고전주의",
+            "artworkGuid": "",
+            "artworkLocalId": 0,
+            "artworkPath": ""
+        }
+    ],
+    "days": [
+        {
+            "dayNumber": 1,
+            "assetName": "Day_1",
+            "quota": 4,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.5,
+            "tellCountMin": 3,
+            "tellCountMax": 4,
+            "tellStrengthMin": 0.9,
+            "tellStrengthMax": 1.0
+        },
+        {
+            "dayNumber": 2,
+            "assetName": "Day_2",
+            "quota": 5,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.5,
+            "tellCountMin": 3,
+            "tellCountMax": 3,
+            "tellStrengthMin": 0.8,
+            "tellStrengthMax": 0.9
+        },
+        {
+            "dayNumber": 3,
+            "assetName": "Day_3",
+            "quota": 6,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.45,
+            "tellCountMin": 2,
+            "tellCountMax": 3,
+            "tellStrengthMin": 0.7,
+            "tellStrengthMax": 0.8
+        },
+        {
+            "dayNumber": 4,
+            "assetName": "Day_4",
+            "quota": 8,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.45,
+            "tellCountMin": 2,
+            "tellCountMax": 2,
+            "tellStrengthMin": 0.6,
+            "tellStrengthMax": 0.7
+        },
+        {
+            "dayNumber": 5,
+            "assetName": "Day_5",
+            "quota": 10,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.4,
+            "tellCountMin": 1,
+            "tellCountMax": 2,
+            "tellStrengthMin": 0.5,
+            "tellStrengthMax": 0.6
+        },
+        {
+            "dayNumber": 6,
+            "assetName": "Day_6",
+            "quota": 12,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.4,
+            "tellCountMin": 1,
+            "tellCountMax": 1,
+            "tellStrengthMin": 0.4,
+            "tellStrengthMax": 0.5
+        },
+        {
+            "dayNumber": 7,
+            "assetName": "Day_7",
+            "quota": 15,
+            "timeLimitSeconds": 180.0,
+            "fakeRatio": 0.35,
+            "tellCountMin": 1,
+            "tellCountMax": 1,
+            "tellStrengthMin": 0.3,
+            "tellStrengthMax": 0.4
+        }
+    ]
+}

@@ -19,9 +19,13 @@ Assets/
 │       ├── ConsoleHarness.cs     UI 없이 콘솔로 판정해보는 하네스
 │       └── DebugPanel.cs         플레이 중 F1로 여는 밸런싱 패널
 └── Editor/
-    └── ArtInspectorDataBootstrap.cs  데이터 에셋 14개 + 씬 GameRunner 생성 메뉴
+    ├── ArtInspectorDataBootstrap.cs  데이터 에셋 14개 + 씬 GameRunner 생성 메뉴
+    ├── DataDatabaseSync.cs           에셋 ↔ SQLite 양방향 동기화 메뉴
+    └── DataSnapshot.cs               에셋 ↔ DB 사이를 오가는 중간 표현 (DTO)
 
+Database/                         data.json(git) · schema.sql(git) · artinspector.db(생성물)
 Tools/CoreTests/                  Unity 없이 도는 코어 규칙 테스트 (dotnet run)
+Tools/DataSync/                   스냅샷 JSON ↔ SQLite 변환기 (dotnet run)
 ```
 
 ## 시작하는 법 (Unity 프로젝트를 만든 직후)
@@ -186,6 +190,24 @@ foreach (var applied in painting.Tells)
 | 세이브 | — | 런 내에서만 유지. 잼 범위에서는 불필요 |
 | 인수인계서 정렬/필터 | B 담당 | 20개 넘어가면 필수. 디버그 패널의 "전부 학습"으로 미리 테스트할 것 |
 | 실제 스프라이트 | 아트 담당 | `TellData.overlay` / `BaseArtworkData.artwork` 가 비어 있어도 코어는 돈다 |
+
+---
+
+## 데이터를 SQL로 만지기
+
+기획이 7일치 수치를 한눈에 놓고 조정할 수 있도록 데이터 에셋을 SQLite와 양방향으로 잇는다.
+**게임은 여전히 ScriptableObject를 읽는다** — DB는 편집 통로일 뿐이라
+빌드에는 SQLite 코드가 한 줄도 들어가지 않는다 (WebGL에서 네이티브 SQLite는 못 쓴다).
+
+```
+Assets/Data/*.asset  ←→  Database/data.json  ←→  Database/artinspector.db
+```
+
+Unity 메뉴 **ArtInspector → 데이터베이스** 의 내보내기/가져오기로 오간다.
+실제 DB 입출력은 `Tools/DataSync`(dotnet)가 맡는다. 자세한 건 `Tools/DataSync/README.md`.
+
+> `.db`는 git에 올리지 않는다. 바이너리라 머지 충돌을 풀 수 없어서,
+> `Database/data.json` 을 원본으로 두고 DB는 명령 한 줄로 다시 만든다.
 
 ---
 

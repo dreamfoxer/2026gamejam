@@ -161,6 +161,25 @@ namespace ArtInspector.CoreTests
                     "특성이 없으면 거부해야 한다");
             });
 
+            TestRunner.Add("기획 수치표의 Day별 가품 수가 고정값과 일치한다", () =>
+            {
+                // Database/schema.sql 의 day_balance 뷰가 같은 값을 계산한다.
+                // 반올림 규칙(정확히 .5면 짝수로)이 바뀌면 여기서 먼저 걸린다.
+                var table = new[]
+                {
+                    (day: Fixtures.Day(1, quota: 4, fakeRatio: 0.50f), fakes: 2),
+                    (day: Fixtures.Day(2, quota: 5, fakeRatio: 0.50f), fakes: 2),
+                    (day: Fixtures.Day(3, quota: 6, fakeRatio: 0.45f), fakes: 3),
+                    (day: Fixtures.Day(4, quota: 8, fakeRatio: 0.45f), fakes: 4),
+                    (day: Fixtures.Day(5, quota: 10, fakeRatio: 0.40f), fakes: 4),
+                    (day: Fixtures.Day(6, quota: 12, fakeRatio: 0.40f), fakes: 5),
+                    (day: Fixtures.Day(7, quota: 15, fakeRatio: 0.35f), fakes: 5),
+                };
+
+                foreach (var (day, fakes) in table)
+                    Assert.Equal(fakes, day.FakeCount, $"Day {day.dayNumber}의 가품 수");
+            });
+
             TestRunner.Add("기획 수치표 7 Day가 장당 허용 시간을 단조 감소시킨다", () =>
             {
                 // 난이도 곡선의 단일 지표. 뒤 Day가 더 촉박해야 곡선이 성립한다.

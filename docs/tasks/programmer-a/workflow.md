@@ -135,7 +135,11 @@ cd Tools/CoreTests && dotnet run
 |---|---|
 | 할당량 · 제한시간 · 가품 비율 · 특성 개수/강도 | `Assets/Data/Days/Day_N` 인스펙터 |
 | 특성 이름 · 인수인계서 설명문 | `Assets/Data/Tells/Tell_*` 인스펙터 |
+| 7일치를 한눈에 놓고 조정 | `Database/artinspector.db` (SQL) → **DB → 에셋 가져오기** |
 | 난이도가 실제로 어떻게 느껴지는지 | 플레이 중 `F1` → Day 점프 + 목숨 무한 |
+
+> DB 쪽을 쓸 거면 인스펙터에서 고친 뒤 **에셋 → DB 내보내기** 를 먼저 해서
+> 양쪽을 맞춰 놓을 것. 한쪽만 고치고 반대 방향으로 덮으면 작업이 날아간다.
 
 > `DayConfig` 인스펙터의 **장당 허용 시간**(`SecondsPerPainting`)이 난이도의 단일 지표다.
 > 밸런싱은 사실상 이 값만 보고 해도 된다.
