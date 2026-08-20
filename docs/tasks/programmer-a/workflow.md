@@ -19,7 +19,7 @@ B가 `InspectionSession`의 이벤트 이름만 알면, 내부가 비어 있어�
 ## 0단계 — 프로젝트 세팅 (+1h)
 
 - [ ] Unity 프로젝트 생성 (2D, URP 불필요)
-- [ ] `Assets/Scripts/` 아래에 이 레포의 스크립트 복사
+- [ ] `Assets/GameMainSystem/` 폴더째 복사 — 구조와 규칙은 `Assets/GameMainSystem/README.md`
 - [ ] 어셈블리 정의(`.asmdef`)는 만들지 않는다 — 잼에서는 컴파일 분리 이득보다 설정 비용이 크다
 - [ ] 해상도 1920×1080 고정 (Game 뷰에 고정 해상도 추가)
 

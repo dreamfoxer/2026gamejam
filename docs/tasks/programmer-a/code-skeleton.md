@@ -1,21 +1,31 @@
 # 프로그래머 A — 코드 골격
 
-레포의 `Assets/Scripts/` 에 실제 파일로 들어 있다. Unity 프로젝트 만들고 그대로 복사하면 된다.
+레포의 `Assets/GameMainSystem/` 에 실제 파일로 들어 있다. Unity 프로젝트 만들고 폴더째 복사하면 된다.
+**프로그래머 A의 작업은 전부 이 폴더 안에서 끝난다.**
 
 ```
-Assets/Scripts/
-├── Data/
-│   ├── TellData.cs           감별 특성 (ScriptableObject)
-│   ├── BaseArtworkData.cs    베이스 원화 (ScriptableObject)
-│   ├── DayConfig.cs          Day별 난이도 (ScriptableObject)
-│   └── Painting.cs           런타임 그림 한 장
-├── Core/
-│   ├── SessionTypes.cs       Verdict / LifeLossReason / DayResult / JudgementResult
-│   ├── PaintingGenerator.cs  DayConfig → 그림 목록
-│   └── InspectionSession.cs  런 전체의 상태 기계
-└── Debug/
-    └── ConsoleHarness.cs     UI 없이 코어만 돌려보는 하네스
+Assets/GameMainSystem/
+├── Scripts/
+│   ├── Data/                 ArtInspector.Data
+│   │   ├── TellData.cs           감별 특성 (ScriptableObject)
+│   │   ├── BaseArtworkData.cs    베이스 원화 (ScriptableObject)
+│   │   ├── DayConfig.cs          Day별 난이도 (ScriptableObject)
+│   │   └── Painting.cs           런타임 그림 한 장
+│   ├── Core/                 ArtInspector.Core
+│   │   ├── SessionTypes.cs       Verdict / LifeLossReason / DayResult / JudgementResult
+│   │   ├── PaintingGenerator.cs  DayConfig → 그림 목록
+│   │   └── InspectionSession.cs  런 전체의 상태 기계
+│   └── DebugTools/           ArtInspector.DebugTools
+│       └── ConsoleHarness.cs     UI 없이 코어만 돌려보는 하네스
+├── Data/                     ScriptableObject 에셋(.asset) — 기획이 만지는 곳
+│   ├── Tells/                    Tell_Signature, Tell_Brushwork, ...
+│   ├── Artworks/                 Base_01, Base_02, ...
+│   └── Days/                     Day_1 ~ Day_7
+└── Scenes/                   코어 검증용 씬 (CoreHarness.unity)
 ```
+
+> **코드와 에셋을 분리해 둔 이유**: `Data/` 아래는 기획이 인스펙터로 직접 만지는 영역이다.
+> 스크립트와 섞여 있으면 어디를 건드려야 하는지 매번 물어보게 된다.
 
 ---
 
