@@ -19,7 +19,7 @@ B가 `InspectionSession`의 이벤트 이름만 알면, 내부가 비어 있어�
 ## 0단계 — 프로젝트 세팅 (+1h)
 
 - [ ] Unity 프로젝트 생성 (2D, URP 불필요)
-- [ ] `Assets/Scripts/` 아래에 이 레포의 스크립트 복사
+- [ ] `Assets/GameMainSystem/` 폴더째 복사 — 구조와 규칙은 `Assets/GameMainSystem/README.md`
 - [ ] 어셈블리 정의(`.asmdef`)는 만들지 않는다 — 잼에서는 컴파일 분리 이득보다 설정 비용이 크다
 - [ ] 해상도 1920×1080 고정 (Game 뷰에 고정 해상도 추가)
 
@@ -47,6 +47,7 @@ event Action<bool> GameOver;
 ### 1-2. 데이터 에셋 만들기
 
 기획의 특성 정의서가 아직 안 왔어도 **더미로 먼저 만든다.**
+메뉴 `ArtInspector > 더미 에셋 생성`을 누르면 아래 14개가 한 번에 생긴다. 손으로 찍을 필요 없다.
 
 - [ ] `TellData` 에셋 5개 — `Tell_Signature`, `Tell_Brushwork`, `Tell_Crack`, `Tell_Pigment`, `Tell_Frame`
   - `id`는 파일명과 동일하게. 설명문은 나중에 기획이 채운다
